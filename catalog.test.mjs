@@ -49,3 +49,21 @@ test("跳过非法键、重复强度、非对话模型和不完整响应", () =>
   assert.equal(result.openai.dup.levels, undefined);
   assert.throws(() => verify(result));
 });
+
+test("供应商独立的模型 ID、音频输入和有来源的补充记录", () => {
+  const id = "@cf/vendor/card";
+  const result = compile({
+    "cloudflare-workers-ai": { models: {
+      [id]: { ...entry, id, modalities: { input: ["text", "audio"], output: ["text"] } },
+    } },
+    "tencent-tokenhub": { models: { new: entry } },
+    upstage: { models: { new: entry } },
+  }, {});
+  assert.equal(result.cloudflare[id].abilities.audio, true);
+  assert.equal(result.cloudflare[id].abilities.vision, false);
+  assert.equal(result.hunyuan.new.context, 123456);
+  assert.equal(result.upstage.new.context, 123456);
+  assert.equal(result.moonshot["kimi-k3.2-flash"].source, "official");
+  assert.equal(result.moonshot["kimi-k3.2-flash"].levels.length, 5);
+  assert.equal(result.upstage["kimi-k3.2-flash"], undefined);
+});

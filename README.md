@@ -6,6 +6,7 @@
 
 - [Models.dev](https://github.com/anomalyco/models.dev) 提供上下文、输出限制、输入输出模态、工具、推理选项等。保留上游更新日期和[许可声明](./LICENSE.models.dev)。
 - [LiteLLM](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json) 补充缺失型号的明确能力声明及输出上限，保留[许可声明](./LICENSE.LiteLLM)。
+- 对聚合源尚缺的型号，根据[厂商规格](https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart)和[窗口说明](https://platform.kimi.com/docs/pricing/chat)补录 Kimi K3.2 Flash。账号实际返回该 ID 后才适用。上游补齐该型号时，自动退出补录。
 
 ## 数据约定
 

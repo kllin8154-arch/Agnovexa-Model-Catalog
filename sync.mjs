@@ -20,6 +20,7 @@ const routes = {
   google: "google",
   groq: "groq",
   huggingface: "huggingface",
+  hunyuan: "tencent-tokenhub",
   kimicodingplan: "kimi-code-plan-cn",
   longcat: "longcat",
   minimax: "minimax-cn",
@@ -43,6 +44,7 @@ const routes = {
   siliconcloud: "siliconflow-cn",
   stepfun: "stepfun",
   togetherai: "togetherai",
+  upstage: "upstage",
   vercelaigateway: "vercel",
   vertexai: "google-vertex",
   volcengine: "volcengine",
@@ -73,7 +75,7 @@ const secondary =
   "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
 const valid = (id) =>
   typeof id === "string" &&
-  /^[A-Za-z0-9][\w./:@+~-]{0,239}$/.test(id) &&
+  /^(?:@cf\/)?[A-Za-z0-9][\w./:@+~-]{0,239}$/.test(id) &&
   !["prototype", "constructor"].includes(id);
 const flag = (v) => (typeof v === "boolean" ? v : undefined);
 const tokens = (v) =>
@@ -106,6 +108,7 @@ export function compile(dev, lite) {
         : [];
       const levels = opts.find((o) => o?.type === "effort")?.values;
       const abilities = subset({
+        audio: has(m.modalities?.input, "audio"),
         vision: has(m.modalities?.input, "image"),
         video: has(m.modalities?.input, "video"),
         functionCall: flag(m.tool_call),
@@ -154,6 +157,7 @@ export function compile(dev, lite) {
     const id = raw.startsWith(key + "/") ? raw.slice(key.length + 1) : raw;
     if (!valid(id) || result[p]?.[id]) continue;
     const abilities = subset({
+      audio: flag(m.supports_audio_input),
       vision: flag(m.supports_vision),
       functionCall: flag(m.supports_function_calling),
       reasoning: flag(m.supports_reasoning),
@@ -167,6 +171,16 @@ export function compile(dev, lite) {
         output: tokens(m.max_output_tokens),
       });
   }
+  // 官方已公布规格但并非所有账号开放。仅在聚合源缺项时补充，不向账号添加模型。
+  // https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart
+  // https://platform.kimi.com/docs/pricing/chat
+  (result.moonshot ??= Object.create(null))["kimi-k3.2-flash"] ??= {
+    source: "official",
+    context: 1048576,
+    output: 1048576,
+    abilities: { vision: true, functionCall: true, reasoning: true },
+    levels: ["low", "medium", "high", "xhigh", "max"],
+  };
   return Object.fromEntries(
     Object.entries(result)
       .sort(([a], [b]) => a.localeCompare(b, "en"))
